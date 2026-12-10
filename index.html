@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
-window.HBUILD=5;
+window.HBUILD=6;
 (function(){var n=0;
 function send(m){if(n++>=8)return;try{fetch("https://tklscgndpfhjfdbbtups.supabase.co/rest/v1/rpc/harada_client_log",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_IAghUXIpK1II_pWF29cKtw_fQf1-kmE"},body:JSON.stringify({m:"b"+window.HBUILD+" "+m})}).catch(function(){})}catch(e){}}
 function rep(m){window.__err=m;try{var b=document.getElementById("errbar");if(b){b.hidden=false;b.textContent="Something broke: "+m+". I have been sent the details."}}catch(e){}send("ERR "+m)}
@@ -135,6 +135,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 .pen .box{border-color:var(--red)}
 .pen .q.on .box{background:var(--red);box-shadow:0 0 10px var(--red)}
 .pen .inp{margin-top:8px}
+.idea{position:fixed;inset:0;z-index:15;background:rgba(3,5,10,.97);display:grid;place-items:center;padding:28px;cursor:pointer}
+.idea .win{max-width:420px;width:100%;text-align:center;animation:pop .35s ease-out}
+.ideal{margin:0;font:600 21px/1.45 Inter,system-ui,sans-serif;color:#fff}
+.ideas{margin:12px 0 0;color:var(--gold);font-size:13px;letter-spacing:.05em}
+.ideah{font:700 14px Rajdhani,sans-serif;letter-spacing:.3em;color:var(--gold);margin-bottom:14px}
+.idealink{display:inline-block;margin-top:10px;color:var(--cy);font-size:14px}
 .pdone{margin-top:10px;padding:8px;text-align:center;border:1px solid var(--gold);color:var(--gold);font:700 16px Rajdhani,sans-serif;letter-spacing:.16em;border-radius:4px}
 </style>
 </head>
@@ -150,6 +156,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
     <button id="lockbtn" type="submit">ENTER</button>
   </form>
 </div>
+<div class="idea" id="ideaov" hidden role="dialog" aria-label="Idea of the day"><div class="win"><div class="ideah">IDEA OF THE DAY</div><p class="ideal" id="ideaovl"></p><p class="ideas" id="ideaovs"></p><p class="muted" style="font-size:13px;margin:18px 0 0">Tap anywhere to start your day</p></div></div>
 <div class="lvup" id="lvup" hidden><div class="win"><div class="t" style="color:var(--gold);letter-spacing:.3em">LEVEL UP</div><div class="big" id="lvnum"></div><p class="muted" id="lvtxt" style="margin:6px 0 14px"></p><button class="pip" style="width:100%" id="lvok">CONTINUE</button></div></div>
 
 <div class="wrap">
@@ -182,6 +189,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   </div>
 
   <div id="quests">
+    <section class="win" id="ideaWin" hidden>
+      <h2 class="wt">Idea of the day</h2>
+      <p class="ideal" id="idealine" style="font-size:17px"></p>
+      <p class="ideas" id="ideasrc"></p>
+      <a class="idealink" id="idealink" target="_blank" rel="noopener noreferrer" hidden>Read the full issue</a>
+    </section>
     <section class="win pen" id="pen" hidden>
       <h2 class="wt">Penalty quest<small id="pendl"></small></h2>
       <p style="margin:0 0 8px;font-size:14px" id="pentxt"></p>
@@ -240,7 +253,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
     <div class="win" id="sc"></div>
     <p class="muted" style="font-size:13px;margin-top:10px">Screenshot this card to share it in your group chat.</p>
   </section>
-  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 5.</p>
+  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 6.</p>
 </div>
 <script>
 {
@@ -332,8 +345,8 @@ function weekResult(ws,upTo){const w=weeks[key(ws)];let tot=0,on=0,hard=false;
   for(let i=0;i<7;i++){const d=addDays(ws,i),k=key(d);if(k<FUND_START||(upTo&&k>upTo))continue;
     HABITS.forEach(([id,,,,since])=>{if(since&&k<since)return;tot++;if(w&&w.h[id][i])on++});
     const p=pen(d);if(p&&!p.ok&&p.late)hard=true}
-  const pct=tot?on/tot:0,r=hard?"hard":pct>=FUND_PCT?"win":"soft";
-  return{tot,on,pct,r,d:r==="win"?FUND_WIN:r==="hard"?-FUND_HARD:-FUND_SOFT}}
+  const pct=tot?on/tot:0,r=pct>=FUND_PCT?"win":hard?"hard":"soft";
+  return{tot,on,pct,r,hard,d:r==="win"?FUND_WIN:r==="hard"?-FUND_HARD:-FUND_SOFT}}
 // Lock in each finished week once, after a good sync, so later edits never rewrite the fund
 function settle(){if(!synced)return;let ch=false;
   for(let ws=new Date(FUND_WEEK+"T00:00");key(addDays(ws,7))<=key(today);ws=addDays(ws,7)){const k=key(ws);if(!weeks[k])weeks[k]=blank();
@@ -366,13 +379,13 @@ function renderTree(T){
       <ol class="acts">${a.map((t,i)=>`<li class="${lock&&i>=6?"locked":""}">${esc(t)}</li>`).join("")}</ol></section>`}).join("")}
 
 function fundLine(){if(key(thisWeek)<FUND_WEEK)return"";const r=weekResult(thisWeek,key(today));
-  if(r.r==="hard")return"This week: a penalty quest was not cleared in time, so this week ends at -$50.";
   const P=Math.round(r.pct*100),p=pen(today);
   let s=`This week so far: ${P}% of boxes. ${P>=80?"Hold 80% to Sunday for +$50.":"Reach 80% by Sunday for +$50."}`;
-  if(p&&!p.done)s+=" Clear today's penalty quest by midnight, or this week loses $50.";
+  if(r.hard)s+=" A penalty quest was missed, so finishing under 80% would cost $50.";
+  else if(p&&!p.done)s+=" Clear today's penalty quest by midnight, or finishing under 80% costs $50 instead of $25.";
   return s}
 function renderPen(){const p=pen(today);$("pen").hidden=!p;if(!p)return;const c=p.c||{w:false,n:"",at:null};
-  $("pentxt").textContent=`Missed 3 days in a row: ${p.hs.join(", ")}. Do a 10 minute walk and write one line on why it slipped, by midnight tonight. If you do not, this week loses $50 from the treat fund.`;
+  $("pentxt").textContent=`Missed 3 days in a row: ${p.hs.join(", ")}. Do a 10 minute walk and write one line on why it slipped, by midnight tonight. If you do not and the week ends under 80%, the treat fund loses $50 instead of $25.`;
   $("pendl").textContent=p.done?"CLEARED":"DUE BY MIDNIGHT";
   const b=$("penwalk");b.classList.toggle("on",c.w);b.setAttribute("aria-pressed",String(c.w));
   const n=$("penn");if(document.activeElement!==n)n.value=c.n;$("pendone").hidden=!p.done}
@@ -443,8 +456,8 @@ async function sync(){
   if(dirty.size){await flush();if(dirty.size)return}
   try{const data=await rpc("harada_load",{p:pass})||{};const fresh={};for(const k in data)if(/^\d{4}-\d{2}-\d{2}$/.test(k))fresh[k]=norm(data[k]);
     for(const k of dirty)if(weeks[k])fresh[k]=weeks[k];weeks=fresh;persist();status("Synced across your devices");synced=true;settle();
-    if(!loaded){loaded=true;if(!ls.get(KL))ls.set(KL,String(totals().lv))}render();pushState()}
-  catch(e){if(e.bad)lockOut("That passphrase did not match.");else{status("Offline. Showing the copy saved on this device.");if(!loaded){loaded=true;render()}pushState()}}}
+    if(!loaded){loaded=true;if(!ls.get(KL))ls.set(KL,String(totals().lv))}render();pushState();loadIdea()}
+  catch(e){if(e.bad)lockOut("That passphrase did not match.");else{status("Offline. Showing the copy saved on this device.");if(!loaded){loaded=true;render()}pushState();loadIdea()}}}
 
 function showLock(mode,msg){lockMode=mode;$("lock").hidden=false;$("lockerr").textContent=msg||"";
   $("lockh").textContent=mode==="create"?"Register player":"System access";
@@ -460,6 +473,16 @@ $("lockform").addEventListener("submit",async e=>{e.preventDefault();const p=$("
     if(ok){pass=p;ls.set(KP,p);$("lock").hidden=true;await sync()}else $("lockerr").textContent=lockMode==="create"?"A passphrase is already set. Enter that one.":"That passphrase did not match."}
   catch(err){$("lockerr").textContent="Could not reach the server. Check your connection."}
   $("lockbtn").disabled=false});
+
+// Idea of the day: one short James Clear line from the library in Supabase, first open of each day
+const KI="harada-idea",KS="harada-idea-seen";
+async function loadIdea(){if(!pass)return;const k=key(today);let c=null;try{c=JSON.parse(ls.get(KI)||"null")}catch(e){}
+  if(!c||c.day!==k){try{const r=await rpc("harada_idea",{p:pass,d:k});if(!r||!r.line)return;c={day:k,line:String(r.line),issue:String(r.issue),url:String(r.url||"")};ls.set(KI,JSON.stringify(c))}catch(e){return}}
+  const src="James Clear, 3-2-1, "+new Date(c.issue+"T00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+  $("idealine").textContent=$("ideaovl").textContent="\u201C"+c.line+"\u201D";$("ideasrc").textContent=$("ideaovs").textContent=src;
+  const ok=/^https:\/\/jamesclear\.com\/3-2-1\/[a-z0-9-]+$/.test(c.url);$("idealink").hidden=!ok;if(ok)$("idealink").href=c.url;
+  $("ideaWin").hidden=false;if(ls.get(KS)!==c.day&&$("lock").hidden)$("ideaov").hidden=false}
+$("ideaov").addEventListener("click",()=>{$("ideaov").hidden=true;ls.set(KS,key(today))});
 
 // Push nudges
 const canPush=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
@@ -522,7 +545,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState!==
   checkVersion();sync()});
 addEventListener("online",()=>sync());
 render();
-const BUILD=window.HBUILD||5;
+const BUILD=window.HBUILD||6;
 async function checkVersion(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=(await r.json()).v;
   if(v>BUILD&&!new RegExp("[?&]v="+v+"(&|$)").test(location.search))location.replace(location.pathname+"?v="+v)}catch(e){}}
 checkVersion();
