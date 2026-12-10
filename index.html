@@ -325,7 +325,7 @@ async function sync(){
   try{const data=await rpc("harada_load",{p:pass})||{};const fresh={};for(const k in data)if(/^\d{4}-\d{2}-\d{2}$/.test(k))fresh[k]=norm(data[k]);
     for(const k of dirty)if(weeks[k])fresh[k]=weeks[k];weeks=fresh;persist();status("Synced across your devices");
     if(!loaded){loaded=true;if(!ls.get(KL))ls.set(KL,String(totals().lv))}render();pushState()}
-  catch(e){if(e.bad)lockOut("That passphrase did not match.");else{status("Offline. Showing the copy saved on this device.");if(!loaded){loaded=true;render()}}}}
+  catch(e){if(e.bad)lockOut("That passphrase did not match.");else{status("Offline. Showing the copy saved on this device.");if(!loaded){loaded=true;render()}pushState()}}}
 
 function showLock(mode,msg){lockMode=mode;$("lock").hidden=false;$("lockerr").textContent=msg||"";
   $("lockh").textContent=mode==="create"?"Register player":"System access";
@@ -351,7 +351,7 @@ let swReg=null;
 async function reg(){if(!swReg)swReg=await navigator.serviceWorker.register("sw.js");return swReg}
 async function pushState(){
   const on=$("pushon"),test=$("pushtest"),txt=$("pushtxt"),st=$("pushst");on.hidden=test.hidden=true;
-  if(!canPush()){st.textContent="OFF";txt.textContent=standalone()?"This browser cannot receive nudges.":"Nudges need the Home Screen app. In Safari, tap Share, then Add to Home Screen, then open Harada from there.";return}
+  if(!canPush()){st.textContent="OFF";txt.textContent=standalone()?"This phone cannot receive nudges yet. Update iOS in Settings, General, Software Update, then try again.":"You are in Safari, and iPhone only allows nudges in the Home Screen app. Delete the old Harada icon. Then in Safari tap Share, then Add to Home Screen, and make sure Open as Web App is on. Open Harada from the new icon and tap TURN ON NUDGES here.";return}
   try{const r=await reg(),sub=await r.pushManager.getSubscription();
     if(sub&&Notification.permission==="granted"){st.textContent="ON";txt.textContent=SCHED;test.hidden=false;
       if(pass)rpc("harada_push_sub",{p:pass,s:sub.toJSON()}).catch(()=>{});return}
@@ -359,11 +359,11 @@ async function pushState(){
     st.textContent="OFF";txt.textContent=SCHED;on.hidden=false}
   catch(e){st.textContent="OFF";txt.textContent="Could not set up nudges on this device."}}
 $("pushon").addEventListener("click",async()=>{
-  try{const perm=await Notification.requestPermission();if(perm!=="granted"){pushState();return}
+  try{const perm=await Notification.requestPermission();if(perm!=="granted"){await pushState();if(perm==="default")$("pushtxt").textContent="The Allow prompt did not show. Close Harada fully, open it again from the Home Screen icon, and tap TURN ON NUDGES once more.";return}
     const r=await reg();let sub=await r.pushManager.getSubscription();
     if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
     await rpc("harada_push_sub",{p:pass,s:sub.toJSON()});status("Nudges are on");pushState()}
-  catch(e){$("pushtxt").textContent="Could not turn on nudges: "+e.message}});
+  catch(e){$("pushtxt").textContent="Could not turn on nudges ("+(e.name||"error")+": "+e.message+"). Send me this message and I will fix it."}});
 $("pushtest").addEventListener("click",async()=>{
   try{const sub=await (await reg()).pushManager.getSubscription();if(!sub)return pushState();
     const r=await fetch(SB_URL+"/functions/v1/harada-push",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({p:pass,endpoint:sub.endpoint})});
