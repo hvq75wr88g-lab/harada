@@ -12,6 +12,18 @@
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+window.HBUILD=3;
+(function(){var n=0;
+function send(m){if(n++>=8)return;try{fetch("https://tklscgndpfhjfdbbtups.supabase.co/rest/v1/rpc/harada_client_log",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_IAghUXIpK1II_pWF29cKtw_fQf1-kmE"},body:JSON.stringify({m:"b"+window.HBUILD+" "+m})}).catch(function(){})}catch(e){}}
+function rep(m){window.__err=m;try{var b=document.getElementById("errbar");if(b){b.hidden=false;b.textContent="Something broke: "+m+". I have been sent the details."}}catch(e){}send("ERR "+m)}
+window.__rep=rep;window.__log=send;
+addEventListener("error",function(e){rep((e.message||"error")+" @"+(e.lineno||"?")+":"+(e.colno||"?"))});
+addEventListener("unhandledrejection",function(e){var r=e.reason;rep("promise: "+(r&&r.message?r.message:r))});
+var sa=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+send("boot sa="+sa+" sw="+("serviceWorker" in navigator)+" pm="+("PushManager" in window)+" nt="+(typeof Notification)+" perm="+(typeof Notification!=="undefined"?Notification.permission:"-")+" ua="+navigator.userAgent);
+})();
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#05070d;--ink:#d9ecff;--mute:#7f97b3;--line:rgba(90,175,255,.5);--panel:rgba(9,20,40,.78);--cy:#4fc3ff;--gold:#ffd36a;--red:#ff5468;--glow:0 0 18px rgba(60,150,255,.28)}
@@ -97,6 +109,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 </style>
 </head>
 <body>
+<div class="warn" id="errbar" hidden style="position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;border-radius:0"></div>
 <div class="lock" id="lock" hidden>
   <form id="lockform" class="win">
     <h2 class="wt" id="lockh">System access</h2>
@@ -177,7 +190,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
     <div class="win" id="sc"></div>
     <p class="muted" style="font-size:13px;margin-top:10px">Screenshot this card to share it in your group chat.</p>
   </section>
-  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00.</p>
+  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 3.</p>
 </div>
 <script>
 {
@@ -267,7 +280,8 @@ function renderTree(T){
       <div class="xpline"><span>${r} / 100 XP</span><span>${xp} XP total</span></div><div class="fed">Fed by: ${fed}</div>${gt}
       <ol class="acts">${a.map((t,i)=>`<li class="${lock&&i>=6?"lock":""}">${esc(t)}</li>`).join("")}</ol></section>`}).join("")}
 
-function render(){
+function render(){try{renderMain()}catch(e){window.__rep&&__rep("render: "+(e&&e.message)+" "+(e&&e.stack||"").slice(0,300))}}
+function renderMain(){
   const k=key(weekStart),w=wk(),isNow=k===key(thisWeek),T=totals();
   $("lv").textContent=T.lv;$("rank").textContent=rankOf(T.lv)+"-RANK";$("title").textContent=titleOf(T.lv);
   $("xpbar").style.width=Math.round(T.rest/T.need*100)+"%";$("xptxt").textContent=T.xp+" XP total";$("xpnext").textContent=(T.need-T.rest)+" XP to level "+(T.lv+1);
@@ -305,7 +319,7 @@ function render(){
   <div class="top"><div class="lvl"><div><span>LEVEL</span><b>${T.lv}</b></div></div><div><span class="rank">${rankOf(T.lv)}-RANK</span><div class="t" style="font-size:20px;margin-top:4px">${titleOf(T.lv)}</div><div class="muted" style="font-size:13px">${T.xp} XP total</div></div></div>
   <div class="stats">${STATS.map(([s,l])=>`<div class="stat"><span>${s}</span><b>${10+T.st[s]}</b><small>${l}</small></div>`).join("")}</div>
   <div class="stats"><div class="stat"><span>QUESTS</span><b>${Math.round(ticks/(7*HN)*100)}%</b><small>${clears} full clears</small></div><div class="stat"><span>ROAD</span><b>${w.walk}/${WALK}</b><small>Walks or runs</small></div><div class="stat"><span>BOSS</span><b>${cur==null?"-":Math.max(0,cur-GOAL).toFixed(1)}</b><small>kg left</small></div></div>`;
-  renderTree(T);
+  try{renderTree(T)}catch(e){$("tree").innerHTML=`<section class="win"><p class="muted">The skill tree could not load. I have been sent the details.</p></section>`;window.__rep&&__rep("tree: "+(e&&e.message))}
   const prev=Number(ls.get(KL)||0);
   if(loaded&&prev&&T.lv>prev){$("lvnum").textContent=T.lv;$("lvtxt").textContent=rankOf(T.lv)+"-Rank. Title: "+titleOf(T.lv);$("lvup").hidden=false}
   if(loaded)ls.set(KL,String(T.lv));
@@ -359,9 +373,10 @@ async function pushState(){
     st.textContent="OFF";txt.textContent=SCHED;on.hidden=false}
   catch(e){st.textContent="OFF";txt.textContent="Could not set up nudges on this device."}}
 $("pushon").addEventListener("click",async()=>{
+  $("pushtxt").textContent="Asking your iPhone for permission...";window.__log&&__log("pushon tap perm="+Notification.permission);
   try{const perm=await Notification.requestPermission();if(perm!=="granted"){await pushState();if(perm==="default")$("pushtxt").textContent="The Allow prompt did not show. Close Harada fully, open it again from the Home Screen icon, and tap TURN ON NUDGES once more.";return}
     const r=await reg();let sub=await r.pushManager.getSubscription();
-    if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
+    window.__log&&__log("perm result granted");if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
     await rpc("harada_push_sub",{p:pass,s:sub.toJSON()});status("Nudges are on");pushState()}
   catch(e){$("pushtxt").textContent="Could not turn on nudges ("+(e.name||"error")+": "+e.message+"). Send me this message and I will fix it."}});
 $("pushtest").addEventListener("click",async()=>{
@@ -386,14 +401,19 @@ function tab(t){[["q","quests"],["t","tree"],["c","card"]].forEach(([b,s])=>{$("
 $("tab-q").addEventListener("click",()=>tab("q"));$("tab-t").addEventListener("click",()=>tab("t"));$("tab-c").addEventListener("click",()=>tab("c"));
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;
   const n=new Date();if(key(n)!==key(today)){const was=key(weekStart)===key(thisWeek);today=n;thisWeek=monday(n);if(was){weekStart=thisWeek;selDay=(n.getDay()+6)%7}render()}
-  sync()});
+  checkVersion();sync()});
 addEventListener("online",()=>sync());
 render();
+const BUILD=window.HBUILD||3;
+async function checkVersion(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=(await r.json()).v;
+  if(v>BUILD&&!new RegExp("[?&]v="+v+"(&|$)").test(location.search))location.replace(location.pathname+"?v="+v)}catch(e){}}
+checkVersion();
 (async()=>{
   if(pass){await sync();return}
   status("");
   try{const has=await rpc("harada_status");showLock(has?"enter":"create")}catch(e){showLock("enter","Could not reach the server. Check your connection.")}
 })();
+window.__log&&__log("ready");
 }
 </script>
 </body>
