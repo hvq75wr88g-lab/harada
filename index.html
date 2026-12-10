@@ -199,7 +199,7 @@ function render(){
   $("xpbar").style.width=Math.round(T.rest/T.need*100)+"%";$("xptxt").textContent=T.xp+" XP total";$("xpnext").textContent=(T.need-T.rest)+" XP to level "+(T.lv+1);
   $("stats").innerHTML=STATS.map(([s,l])=>`<div class="stat"><span>${s}</span><b>${10+T.st[s]}</b><small>${l}</small></div>`).join("");
   const y=addDays(today,-1),yw=weeks[key(monday(y))],yd=(y.getDay()+6)%7,yn=yw?dayDone(yw,yd):0;
-  $("warn").hidden=!(loaded&&yw&&yn<4);$("warn").textContent=`Warning: yesterday's quest failed (${yn} of 7). Today is the recovery.`;
+  $("warn").hidden=!(loaded&&T.xp>0&&yn<4);$("warn").textContent=`Warning: yesterday's quest failed (${yn} of 7). Today is the recovery.`;
   $("wklabel").textContent="WEEK OF "+fmt(weekStart).toUpperCase();$("next").disabled=isNow;
   $("days").innerHTML=DOW.map((d,i)=>{const n=dayDone(w,i);return `<button class="day${i===selDay?" sel":""}${n===7?" full":""}${isNow&&i===(today.getDay()+6)%7?" today":""}" data-day="${i}"><b>${d.toUpperCase()}</b><small>${n===7?"CLEAR":n+"/7"}</small></button>`}).join("");
   const n=dayDone(w,selDay),dd=addDays(weekStart,selDay);
