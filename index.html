@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
-window.HBUILD=6;
+window.HBUILD=7;
 (function(){var n=0;
 function send(m){if(n++>=8)return;try{fetch("https://tklscgndpfhjfdbbtups.supabase.co/rest/v1/rpc/harada_client_log",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_IAghUXIpK1II_pWF29cKtw_fQf1-kmE"},body:JSON.stringify({m:"b"+window.HBUILD+" "+m})}).catch(function(){})}catch(e){}}
 function rep(m){window.__err=m;try{var b=document.getElementById("errbar");if(b){b.hidden=false;b.textContent="Something broke: "+m+". I have been sent the details."}}catch(e){}send("ERR "+m)}
@@ -253,13 +253,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
     <div class="win" id="sc"></div>
     <p class="muted" style="font-size:13px;margin-top:10px">Screenshot this card to share it in your group chat.</p>
   </section>
-  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 6.</p>
+  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 7.</p>
 </div>
 <script>
 {
 const SB_URL="https://tklscgndpfhjfdbbtups.supabase.co",SB_KEY="sb_publishable_IAghUXIpK1II_pWF29cKtw_fQf1-kmE";
 const VAPID="BK0-pV561-ZeWl4zR-5cbPooQ5pOEl2PKxtMC2irFNZ3MKx-ex_uPGyLibYPnoy54Tff8iWfk8QsfpCeuDQy79o";
-const WHY="At 75, my wife, her siblings and their children all see a man who moves freely, drinks rarely, carries no illness, and is proud of who he became. Every box today is a vote for that man.";
+const WHY="At 75, my wife, and our family, all see a man who moves freely, drinks rarely, carries no illness, and is proud of who he became. Every box today is a vote for that man.";
 // [key, label, stat, pillar, counted from]; order is the order of the day
 const NEW="2026-12-10";
 const HABITS=[["sleep","Slept 7+ hours","VIT","sleep"],["why","Read the why","FOC","env"],["mobility","10 minutes mobility","AGI","mob"],["session","Do today's session","STR","str"],["protein","Protein 150 to 180 g","DIS","nut"],["calories","Stay within calorie target","DIS","nut"],["log","Log your food","FOC","trk"],["bed","In bed by 11","VIT","sleep",NEW],["journal","Journal","FOC","trk",NEW]];
@@ -545,7 +545,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState!==
   checkVersion();sync()});
 addEventListener("online",()=>sync());
 render();
-const BUILD=window.HBUILD||6;
+const BUILD=window.HBUILD||7;
 async function checkVersion(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=(await r.json()).v;
   if(v>BUILD&&!new RegExp("[?&]v="+v+"(&|$)").test(location.search))location.replace(location.pathname+"?v="+v)}catch(e){}}
 checkVersion();
