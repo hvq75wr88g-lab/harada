@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
-window.HBUILD=4;
+window.HBUILD=5;
 (function(){var n=0;
 function send(m){if(n++>=8)return;try{fetch("https://tklscgndpfhjfdbbtups.supabase.co/rest/v1/rpc/harada_client_log",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_IAghUXIpK1II_pWF29cKtw_fQf1-kmE"},body:JSON.stringify({m:"b"+window.HBUILD+" "+m})}).catch(function(){})}catch(e){}}
 function rep(m){window.__err=m;try{var b=document.getElementById("errbar");if(b){b.hidden=false;b.textContent="Something broke: "+m+". I have been sent the details."}}catch(e){}send("ERR "+m)}
@@ -106,6 +106,36 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 .fed{font-size:12px;color:var(--mute);margin-top:4px}
 .btn{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:4px;background:none;cursor:pointer;font:700 15px Rajdhani,sans-serif;letter-spacing:.08em}
 .btn.go{border-color:var(--cy);background:rgba(79,195,255,.18)}
+.fund{margin-top:12px;padding:10px 12px;border:1px solid var(--gold);border-radius:4px;background:rgba(255,211,106,.07)}
+.fundrow{display:flex;align-items:center;gap:8px}
+.fundrow>div{flex:1}
+.fl{display:block;font:700 13px Rajdhani,sans-serif;letter-spacing:.14em;color:var(--gold)}
+.fundrow b{font:700 32px/1 Rajdhani,sans-serif;color:#fff;text-shadow:0 0 14px rgba(255,211,106,.55);font-variant-numeric:tabular-nums}
+.fundrow .btn{min-height:40px;padding:0 10px;font-size:14px}
+.fundrow .btn.gold{border-color:var(--gold);color:var(--gold);background:rgba(255,211,106,.12)}
+.fundtxt{font-size:13px;color:var(--mute);margin-top:6px}
+.fundtxt.bad{color:#ffd0d6}
+.spendf{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;margin-top:10px}
+.spendf .err{grid-column:1/-1;margin:0}
+.spendf .row2{grid-column:1/-1;display:flex;gap:8px}
+.spendf .row2 .btn{flex:1}
+.hist{margin-top:10px;font-size:13px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:center}
+.hist .amt{text-align:right;font-variant-numeric:tabular-nums}
+.hist .pos{color:var(--gold)}.hist .neg{color:var(--red)}
+.hist button{border:0;background:none;color:var(--mute);font-size:16px;min-width:32px;min-height:32px;cursor:pointer}
+.qrow{display:flex;align-items:center;gap:6px;border-bottom:1px solid rgba(90,175,255,.15)}
+.qrow .q{border-bottom:0}
+.mini{flex:none;min-width:54px;min-height:36px;padding:0 6px;border:1px solid rgba(255,211,106,.55);border-radius:4px;background:none;color:var(--gold);font:700 13px Rajdhani,sans-serif;letter-spacing:.06em;cursor:pointer}
+.mini.on{background:var(--gold);color:#05070d;box-shadow:0 0 10px rgba(255,211,106,.6)}
+.q.busy .box{background:var(--gold);border-color:var(--gold);box-shadow:0 0 10px rgba(255,211,106,.6)}
+.q.busy .xp{color:var(--gold)}
+.pen{border-color:var(--red);box-shadow:0 0 18px rgba(255,84,104,.3)}
+.pen::before,.pen::after{border-color:var(--red)}
+.pen .wt{color:#ffd0d6;text-shadow:0 0 10px rgba(255,84,104,.6)}
+.pen .box{border-color:var(--red)}
+.pen .q.on .box{background:var(--red);box-shadow:0 0 10px var(--red)}
+.pen .inp{margin-top:8px}
+.pdone{margin-top:10px;padding:8px;text-align:center;border:1px solid var(--gold);color:var(--gold);font:700 16px Rajdhani,sans-serif;letter-spacing:.16em;border-radius:4px}
 </style>
 </head>
 <body>
@@ -129,6 +159,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
       <div class="who"><div class="t">KRIS</div><span class="rank" id="rank">E-RANK</span><span class="muted" id="title" style="margin-left:8px;font-size:13px"></span>
         <div class="bar"><i id="xpbar"></i></div><div class="xpline"><span id="xptxt"></span><span id="xpnext"></span></div></div>
     </div>
+    <div class="fund" id="fund">
+      <div class="fundrow"><div><span class="fl">TREAT FUND</span><b id="fundamt">$0</b></div><button class="btn" id="fundhist" aria-expanded="false">HISTORY</button><button class="btn gold" id="spendbtn">SPEND</button></div>
+      <div class="fundtxt" id="fundtxt"></div>
+      <form class="spendf" id="spendf" hidden>
+        <input class="inp" id="spamt" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="$" aria-label="Amount">
+        <input class="inp" id="spnote" maxlength="60" placeholder="What is the treat?" aria-label="Treat">
+        <p class="err" id="sperr"></p>
+        <div class="row2"><button class="btn" type="button" id="spcancel">CANCEL</button><button class="btn gold" type="submit">LOG TREAT</button></div>
+      </form>
+      <div class="hist" id="fundlist" hidden></div>
+    </div>
     <div class="stats" id="stats"></div>
     <div class="warn" id="warn" hidden></div>
     <p class="status" id="status">Loading...</p>
@@ -141,6 +182,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   </div>
 
   <div id="quests">
+    <section class="win pen" id="pen" hidden>
+      <h2 class="wt">Penalty quest<small id="pendl"></small></h2>
+      <p style="margin:0 0 8px;font-size:14px" id="pentxt"></p>
+      <div id="penbody">
+        <button class="q" data-pw="1" id="penwalk"><span class="box"></span><span class="nm">10 minute walk</span></button>
+        <input class="inp" id="penn" maxlength="200" placeholder="One line: why did it slip?" aria-label="Why it slipped">
+      </div>
+      <div class="pdone" id="pendone" hidden>PENALTY CLEARED</div>
+    </section>
     <section class="win">
       <div class="nav"><button id="prev" aria-label="Previous week">&lsaquo;</button><div class="t" id="wklabel" style="font-size:17px"></div><button id="next" aria-label="Next week">&rsaquo;</button></div>
       <div class="days" id="days"></div>
@@ -152,7 +202,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
     <section class="win">
       <h2 class="wt"><span id="qhead">Daily quest</span><small id="qcount"></small></h2>
       <div id="qlist"></div>
-      <div class="reward">Reward: 10 XP each, 30 XP bonus for a full clear. Each box also levels up its pillar in the skill tree.</div>
+      <div class="reward">Reward: 10 XP each, 30 XP bonus for a full clear. Busy day? Tap 5 MIN for the minimum version: half XP, and the streak stays alive. Each box also levels up its pillar in the skill tree.</div>
       <div class="clear" id="qclear" hidden>QUEST CLEARED</div>
     </section>
     <section class="win">
@@ -190,7 +240,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
     <div class="win" id="sc"></div>
     <p class="muted" style="font-size:13px;margin-top:10px">Screenshot this card to share it in your group chat.</p>
   </section>
-  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 4.</p>
+  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 5.</p>
 </div>
 <script>
 {
@@ -201,6 +251,12 @@ const WHY="At 75, my wife, her siblings and their children all see a man who mov
 const NEW="2026-12-10";
 const HABITS=[["sleep","Slept 7+ hours","VIT","sleep"],["why","Read the why","FOC","env"],["mobility","10 minutes mobility","AGI","mob"],["session","Do today's session","STR","str"],["protein","Protein 150 to 180 g","DIS","nut"],["calories","Stay within calorie target","DIS","nut"],["log","Log your food","FOC","trk"],["bed","In bed by 11","VIT","sleep",NEW],["journal","Journal","FOC","trk",NEW]];
 const HN=HABITS.length;
+// Busy Day: the 5 minute minimum for each habit (half XP, keeps the streak)
+const MINI={sleep:"6+ hours is enough today",why:"Read the first sentence",mobility:"5 minutes, hips and calves",session:"10 minute walk or 5 minute bodyweight set",protein:"One protein shake",calories:"No snacks, no seconds",log:"Log just the biggest meal",journal:"Three words about today",bed:"In bed by midnight"};
+// Treat fund: starts at $0 in the week of Dec 7, counting boxes from Dec 10 (weeks run Monday to Sunday)
+const FUND_START="2026-12-10",FUND_WEEK="2026-12-07",FUND_WIN=50,FUND_SOFT=25,FUND_HARD=50,FUND_PCT=.8;
+const money=v=>(v<0?"-$":"$")+(Math.abs(v)%1?Math.abs(v).toFixed(2):Math.abs(v));
+const signed=v=>(v>0?"+":"")+money(v);
 const STATS=[["STR","Sessions"],["AGI","Mobility"],["VIT","Sleep"],["END","Road work"],["DIS","Fuel"],["FOC","Mind"]];
 const DOW=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],WALK=3,GOAL=100,UNLOCK_KG=110,UNLOCK_5K=3000,KP="harada-pass",KC="harada-cache",KD="harada-dirty",KL="harada-level";
 const RANKS=[[50,"S"],[40,"A"],[30,"B"],[20,"C"],[10,"D"],[1,"E"]];
@@ -225,11 +281,15 @@ const fmt=d=>d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
 const mmss=s=>Math.floor(s/60)+":"+pad(s%60);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let today=new Date(),thisWeek=monday(today),weekStart=thisWeek,selDay=(today.getDay()+6)%7;
-let weeks={},pass=ls.get(KP),dirty=new Set(JSON.parse(ls.get(KD)||"[]")),saving=false,again=false,timer=null,lockMode="enter",loaded=false;
+let weeks={},pass=ls.get(KP),dirty=new Set(JSON.parse(ls.get(KD)||"[]")),saving=false,again=false,timer=null,lockMode="enter",loaded=false,synced=false;
 
-function blank(){const h={};HABITS.forEach(([id])=>h[id]=Array(7).fill(false));return{h,walk:0,wt:null,notes:Array(7).fill(""),sr:Array(7).fill(0),t5k:null,pf:false}}
+function blank(){const h={},bz={};HABITS.forEach(([id])=>{h[id]=Array(7).fill(false);bz[id]=Array(7).fill(false)});return{h,b:bz,walk:0,wt:null,notes:Array(7).fill(""),sr:Array(7).fill(0),t5k:null,pf:false,pq:Array(7).fill(null),sp:[],fund:null}}
 function norm(b){const o=blank();if(!b||typeof b!=="object")return o;
-  HABITS.forEach(([id])=>{const a=b.h&&b.h[id];if(Array.isArray(a))for(let i=0;i<7;i++)o.h[id][i]=!!a[i]});
+  HABITS.forEach(([id])=>{const a=b.h&&b.h[id];if(Array.isArray(a))for(let i=0;i<7;i++)o.h[id][i]=!!a[i];
+    const z=b.b&&b.b[id];if(Array.isArray(z))for(let i=0;i<7;i++)o.b[id][i]=!!z[i]&&o.h[id][i]});
+  if(Array.isArray(b.pq))for(let i=0;i<7;i++){const c=b.pq[i];if(c&&typeof c==="object")o.pq[i]={w:!!c.w,n:String(c.n||"").slice(0,200),at:typeof c.at==="number"?c.at:null}}
+  if(Array.isArray(b.sp))o.sp=b.sp.filter(s=>s&&typeof s.a==="number"&&s.a>0&&isFinite(s.a)).slice(0,100).map(s=>({a:Math.round(s.a*100)/100,n:String(s.n||"").slice(0,60),t:String(s.t||"")}));
+  if(b.fund&&typeof b.fund.d==="number")o.fund={d:b.fund.d,r:String(b.fund.r||""),p:Number(b.fund.p)||0};
   o.walk=Math.max(0,Math.min(WALK,Number(b.walk)||0));o.wt=typeof b.wt==="number"&&isFinite(b.wt)?b.wt:null;
   if(Array.isArray(b.notes))for(let i=0;i<7;i++)o.notes[i]=String(b.notes[i]||"").slice(0,200);
   // the old "why" box also covered the journal line, so a written note counts as journaled
@@ -246,8 +306,8 @@ const ticked=(d,id)=>{const w=weeks[key(monday(d))];return !!(w&&w.h[id][(d.getD
 function totals(){
   let xp=0;const st={STR:0,AGI:0,VIT:0,END:0,DIS:0,FOC:0},px={};PILLARS.forEach(([p])=>px[p]=0);
   for(const k in weeks){const w=weeks[k];
-    HABITS.forEach(([id,,s,p])=>{const n=w.h[id].filter(Boolean).length;st[s]+=n;px[p]+=n*10;xp+=n*10});
-    for(let i=0;i<7;i++)if(dayDone(w,i)===HN)xp+=30;
+    HABITS.forEach(([id,,s,p])=>{let x=0;for(let i=0;i<7;i++)if(w.h[id][i]){st[s]++;x+=w.b[id][i]?5:10}px[p]+=x;xp+=x});
+    for(let i=0;i<7;i++)if(dayDone(w,i)===HN)xp+=HABITS.some(([id])=>w.b[id][i])?15:30;
     st.END+=w.walk;xp+=w.walk*25+(w.walk>=WALK?50:0);px.run+=w.walk*10;px.move+=w.walk*10;
     if(w.t5k)px.run+=20;if(w.wt!=null)px.trk+=10}
   const ws=weights();if(ws.length>1)xp+=Math.max(0,Math.round((ws[0].v-ws[ws.length-1].v)*50));
@@ -260,6 +320,31 @@ function gate(){const ws=weights(),cur=ws.length?ws[ws.length-1].v:null;let best
 function firstDay(){for(const k of Object.keys(weeks).sort()){const w=weeks[k];for(let i=0;i<7;i++)if(dayDone(w,i))return key(addDays(new Date(k+"T00:00"),i))}return null}
 function missed(){const f=firstDay();if(!f)return[];const y=addDays(today,-1),y2=addDays(today,-2);
   return HABITS.filter(([id,,,,since])=>!ticked(today,id)&&[y,y2].every(d=>{const k=key(d);return k>=f&&(!since||k>=since)&&!ticked(d,id)})).map(h=>h[1])}
+const dayOf=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+// Penalty quest on day d: some habit was missed on each of the 3 days before d (counting from FUND_START).
+// Clear it by midnight at the end of day d with a 10 minute walk and one journal line.
+function pen(d){d=dayOf(d);const ds=[1,2,3].map(n=>addDays(d,-n));if(key(ds[2])<FUND_START)return null;
+  const hs=HABITS.filter(([id,,,,since])=>ds.every(x=>(!since||key(x)>=since)&&!ticked(x,id))).map(h=>h[1]);if(!hs.length)return null;
+  const w=weeks[key(monday(d))],c=w&&w.pq[(d.getDay()+6)%7],dl=addDays(d,1).getTime(),done=!!(c&&c.w&&c.n.trim()&&c.at);
+  return{hs,c,done,ok:done&&c.at<=dl,late:Date.now()>=dl,dl}}
+// How a week stands for the fund. upTo limits the days counted (for the week in progress).
+function weekResult(ws,upTo){const w=weeks[key(ws)];let tot=0,on=0,hard=false;
+  for(let i=0;i<7;i++){const d=addDays(ws,i),k=key(d);if(k<FUND_START||(upTo&&k>upTo))continue;
+    HABITS.forEach(([id,,,,since])=>{if(since&&k<since)return;tot++;if(w&&w.h[id][i])on++});
+    const p=pen(d);if(p&&!p.ok&&p.late)hard=true}
+  const pct=tot?on/tot:0,r=hard?"hard":pct>=FUND_PCT?"win":"soft";
+  return{tot,on,pct,r,d:r==="win"?FUND_WIN:r==="hard"?-FUND_HARD:-FUND_SOFT}}
+// Lock in each finished week once, after a good sync, so later edits never rewrite the fund
+function settle(){if(!synced)return;let ch=false;
+  for(let ws=new Date(FUND_WEEK+"T00:00");key(addDays(ws,7))<=key(today);ws=addDays(ws,7)){const k=key(ws);if(!weeks[k])weeks[k]=blank();
+    if(weeks[k].fund)continue;const r=weekResult(ws);weeks[k].fund={d:r.d,r:r.r,p:Math.round(r.pct*100)};dirty.add(k);ch=true}
+  if(ch){persist();clearTimeout(timer);timer=setTimeout(flush,300)}}
+function fundState(){let bal=0;const hist=[];
+  for(const k of Object.keys(weeks).sort()){if(k<FUND_WEEK)continue;const w=weeks[k];
+    w.sp.forEach((s,j)=>{bal=Math.max(0,Math.round((bal-s.a)*100)/100);hist.push({a:-s.a,txt:s.n||"Treat",when:s.t?fmt(new Date(s.t)):fmt(new Date(k+"T00:00")),k,j})});
+    if(w.fund){bal=Math.max(0,bal+w.fund.d);hist.push({a:w.fund.d,txt:(w.fund.r==="win"?"Successful week":w.fund.r==="hard"?"Hard miss: penalty not cleared":"Soft miss")+" ("+w.fund.p+"%)",when:"Week of "+fmt(new Date(k+"T00:00"))})}}
+  return{bal,hist:hist.reverse()}}
+const RES={win:"Successful week",soft:"Soft miss",hard:"Hard miss"};
 
 async function rpc(fn,args){
   const h={"Content-Type":"application/json",apikey:SB_KEY};if(SB_KEY.startsWith("eyJ"))h.Authorization="Bearer "+SB_KEY;
@@ -280,11 +365,26 @@ function renderTree(T){
       <div class="xpline"><span>${r} / 100 XP</span><span>${xp} XP total</span></div><div class="fed">Fed by: ${fed}</div>${gt}
       <ol class="acts">${a.map((t,i)=>`<li class="${lock&&i>=6?"locked":""}">${esc(t)}</li>`).join("")}</ol></section>`}).join("")}
 
+function fundLine(){if(key(thisWeek)<FUND_WEEK)return"";const r=weekResult(thisWeek,key(today));
+  if(r.r==="hard")return"This week: a penalty quest was not cleared in time, so this week ends at -$50.";
+  const P=Math.round(r.pct*100),p=pen(today);
+  let s=`This week so far: ${P}% of boxes. ${P>=80?"Hold 80% to Sunday for +$50.":"Reach 80% by Sunday for +$50."}`;
+  if(p&&!p.done)s+=" Clear today's penalty quest by midnight, or this week loses $50.";
+  return s}
+function renderPen(){const p=pen(today);$("pen").hidden=!p;if(!p)return;const c=p.c||{w:false,n:"",at:null};
+  $("pentxt").textContent=`Missed 3 days in a row: ${p.hs.join(", ")}. Do a 10 minute walk and write one line on why it slipped, by midnight tonight. If you do not, this week loses $50 from the treat fund.`;
+  $("pendl").textContent=p.done?"CLEARED":"DUE BY MIDNIGHT";
+  const b=$("penwalk");b.classList.toggle("on",c.w);b.setAttribute("aria-pressed",String(c.w));
+  const n=$("penn");if(document.activeElement!==n)n.value=c.n;$("pendone").hidden=!p.done}
+function penEdit(f){const d=dayOf(today),k=key(monday(d)),i=(d.getDay()+6)%7;if(!weeks[k])weeks[k]=blank();const w=weeks[k];
+  const c=w.pq[i]||{w:false,n:"",at:null};f(c);c.at=c.w&&c.n.trim()?(c.at||Date.now()):null;w.pq[i]=c;changeK(k)}
 function render(){try{renderMain()}catch(e){window.__rep&&__rep("render: "+(e&&e.message)+" "+(e&&e.stack||"").slice(0,300))}}
 function renderMain(){
   const k=key(weekStart),w=wk(),isNow=k===key(thisWeek),T=totals();
   $("lv").textContent=T.lv;$("rank").textContent=rankOf(T.lv)+"-RANK";$("title").textContent=titleOf(T.lv);
   $("xpbar").style.width=Math.round(T.rest/T.need*100)+"%";$("xptxt").textContent=T.xp+" XP total";$("xpnext").textContent=(T.need-T.rest)+" XP to level "+(T.lv+1);
+  const F=fundState();$("fundamt").textContent=money(F.bal);const fl=fundLine();$("fundtxt").textContent=fl;$("fundtxt").className="fundtxt"+(/penalty/i.test(fl)?" bad":"");
+  $("fundlist").innerHTML=F.hist.length?F.hist.map(h=>`<span>${esc(h.txt)} <span class="muted">${esc(h.when)}</span></span><span class="amt ${h.a<0?"neg":"pos"}">${signed(h.a)}</span>${h.k?`<button data-sk="${h.k}" data-sj="${h.j}" aria-label="Remove this treat">&times;</button>`:"<span></span>"}`).join(""):`<span class="muted">Nothing yet. Your first week settles after Sunday.</span><span></span><span></span>`;
   $("stats").innerHTML=STATS.map(([s,l])=>`<div class="stat"><span>${s}</span><b>${10+T.st[s]}</b><small>${l}</small></div>`).join("");
   const ms=loaded&&T.xp>0?missed():[];
   $("warn").hidden=!ms.length;$("warn").textContent=`Warning: missed 2 days in a row: ${ms.join(", ")}. Do not let it reach 3. Today is the recovery.`;
@@ -293,8 +393,8 @@ function renderMain(){
   $("days").innerHTML=DOW.map((d,i)=>{const n=dayDone(w,i);return `<button class="day${i===selDay?" sel":""}${n===HN?" full":""}${isNow&&i===(today.getDay()+6)%7?" today":""}" data-day="${i}"><b>${d.toUpperCase()}</b><small>${n===HN?"CLEAR":n+"/"+HN}</small></button>`}).join("");
   const n=dayDone(w,selDay),dd=addDays(weekStart,selDay),pn=Object.fromEntries(PILLARS.map(([p,nm])=>[p,nm]));
   $("qhead").textContent="Daily quest: "+(key(dd)===key(today)?"today":DOW[selDay]+" "+fmt(dd));$("qcount").textContent=n+" / "+HN;
-  $("qlist").innerHTML=HABITS.map(([id,l,,p])=>{const on=w.h[id][selDay];
-    let s=`<button class="q${on?" on":""}" data-h="${id}" aria-pressed="${on}"><span class="box"></span><span class="nm">${l}<small>${pn[p].toUpperCase()}</small></span><span class="xp">+10</span></button>`;
+  $("qlist").innerHTML=HABITS.map(([id,l,,p])=>{const on=w.h[id][selDay],bz=on&&w.b[id][selDay];
+    let s=`<div class="qrow"><button class="q${on?" on":""}${bz?" busy":""}" data-h="${id}" aria-pressed="${on}"><span class="box"></span><span class="nm">${l}<small>${pn[p].toUpperCase()} &middot; 5 MIN: ${esc(MINI[id]).toUpperCase()}</small></span><span class="xp">${bz?"+5":"+10"}</span></button><button class="mini${bz?" on":""}" data-b="${id}" aria-pressed="${bz}" aria-label="${l}: 5 minute version">5 MIN</button></div>`;
     if(id==="sleep")s+=`<div class="rate"><span>Sleep quality</span>${[1,2,3,4,5].map(v=>`<button class="pip${w.sr[selDay]===v?" on":""}" data-sr="${v}" aria-pressed="${w.sr[selDay]===v}" aria-label="Sleep quality ${v} of 5">${v}</button>`).join("")}</div>`;
     return s}).join("");
   $("qclear").hidden=n!==HN;
@@ -312,13 +412,17 @@ function renderMain(){
   const sa=avg(w),pw=weeks[key(addDays(weekStart,-7))],pa=pw?avg(pw):null;
   const srow=`<div class="${sa!=null&&sa<3?"lag":""}">Sleep quality${pa!=null?" (last week "+pa.toFixed(1)+")":""}</div><div class="n ${sa!=null&&sa<3?"lag":""}">${sa==null?"-":sa.toFixed(1)+(pa==null?"":sa>pa?" &#9650;":sa<pa?" &#9660;":"")}</div>`;
   $("review").innerHTML=HABITS.map(([,l],r)=>`<div class="${counts[r]<6?"lag":""}">${l}</div><div class="n ${counts[r]<6?"lag":""}">${counts[r]} / 7</div>`).join("")+srow+`<div class="${w.walk<WALK?"lag":""}">Road work</div><div class="n ${w.walk<WALK?"lag":""}">${w.walk} / ${WALK}</div>`;
+  if(k>=FUND_WEEK){const fr=w.fund||(k<=key(thisWeek)?weekResult(weekStart,key(today)):null);
+    if(fr)$("review").innerHTML+=`<div class="${(w.fund?w.fund.d:fr.d)<0?"lag":""}">Treat fund${w.fund?"":" (so far)"}</div><div class="n ${(w.fund?w.fund.d:fr.d)<0?"lag":""}">${w.fund?signed(w.fund.d)+" ("+w.fund.p+"%)":Math.round(fr.pct*100)+"%"}</div>`}
   const lag=HABITS.filter((_,r)=>counts[r]<6).map(([,l])=>l);
   $("focus").textContent=lag.length?"Weak points to train next week: "+lag.slice(0,2).join(", ")+".":"Every habit at 6 or better. Hold the line.";
   const ticks=counts.reduce((a,b)=>a+b,0),clears=[0,1,2,3,4,5,6].filter(i=>dayDone(w,i)===HN).length;
   $("sc").innerHTML=`<div class="wt">STATUS: KRIS<small>Week of ${fmt(weekStart)}</small></div>
   <div class="top"><div class="lvl"><div><span>LEVEL</span><b>${T.lv}</b></div></div><div><span class="rank">${rankOf(T.lv)}-RANK</span><div class="t" style="font-size:20px;margin-top:4px">${titleOf(T.lv)}</div><div class="muted" style="font-size:13px">${T.xp} XP total</div></div></div>
   <div class="stats">${STATS.map(([s,l])=>`<div class="stat"><span>${s}</span><b>${10+T.st[s]}</b><small>${l}</small></div>`).join("")}</div>
-  <div class="stats"><div class="stat"><span>QUESTS</span><b>${Math.round(ticks/(7*HN)*100)}%</b><small>${clears} full clears</small></div><div class="stat"><span>ROAD</span><b>${w.walk}/${WALK}</b><small>Walks or runs</small></div><div class="stat"><span>BOSS</span><b>${cur==null?"-":Math.max(0,cur-GOAL).toFixed(1)}</b><small>kg left</small></div></div>`;
+  <div class="stats"><div class="stat"><span>QUESTS</span><b>${Math.round(ticks/(7*HN)*100)}%</b><small>${clears} full clears</small></div><div class="stat"><span>ROAD</span><b>${w.walk}/${WALK}</b><small>Walks or runs</small></div><div class="stat"><span>BOSS</span><b>${cur==null?"-":Math.max(0,cur-GOAL).toFixed(1)}</b><small>kg left</small></div></div>
+  <div class="fund"><div class="fundrow"><div><span class="fl">TREAT FUND</span><b>${money(F.bal)}</b></div></div><div class="fundtxt">${esc(fundLine())}</div></div>`;
+  renderPen();
   try{renderTree(T)}catch(e){$("tree").innerHTML=`<section class="win"><p class="muted">The skill tree could not load. I have been sent the details.</p></section>`;window.__rep&&__rep("tree: "+(e&&e.message))}
   const prev=Number(ls.get(KL)||0);
   if(loaded&&prev&&T.lv>prev){$("lvnum").textContent=T.lv;$("lvtxt").textContent=rankOf(T.lv)+"-Rank. Title: "+titleOf(T.lv);$("lvup").hidden=false}
@@ -326,7 +430,8 @@ function renderMain(){
 }
 
 function persist(){ls.set(KC,JSON.stringify(weeks));ls.set(KD,JSON.stringify([...dirty]))}
-function change(){dirty.add(key(weekStart));persist();clearTimeout(timer);timer=setTimeout(flush,700)}
+function changeK(k){dirty.add(k);persist();clearTimeout(timer);timer=setTimeout(flush,700)}
+function change(){changeK(key(weekStart))}
 async function flush(){
   if(!pass||!dirty.size)return;if(saving){again=true;return}saving=true;
   for(const k of [...dirty]){
@@ -337,7 +442,7 @@ async function sync(){
   if(!pass)return;
   if(dirty.size){await flush();if(dirty.size)return}
   try{const data=await rpc("harada_load",{p:pass})||{};const fresh={};for(const k in data)if(/^\d{4}-\d{2}-\d{2}$/.test(k))fresh[k]=norm(data[k]);
-    for(const k of dirty)if(weeks[k])fresh[k]=weeks[k];weeks=fresh;persist();status("Synced across your devices");
+    for(const k of dirty)if(weeks[k])fresh[k]=weeks[k];weeks=fresh;persist();status("Synced across your devices");synced=true;settle();
     if(!loaded){loaded=true;if(!ls.get(KL))ls.set(KL,String(totals().lv))}render();pushState()}
   catch(e){if(e.bad)lockOut("That passphrase did not match.");else{status("Offline. Showing the copy saved on this device.");if(!loaded){loaded=true;render()}pushState()}}}
 
@@ -386,11 +491,24 @@ $("pushtest").addEventListener("click",async()=>{
   catch(e){status("Test failed. Check your connection.")}});
 
 document.addEventListener("click",e=>{
-  const q=e.target.closest(".q");if(q){const w=wk();w.h[q.dataset.h][selDay]=!w.h[q.dataset.h][selDay];change();render();return}
+  if(e.target.closest("[data-pw]")){penEdit(c=>{c.w=!c.w});render();return}
+  const bb=e.target.closest("[data-b]");if(bb){const w=wk(),id=bb.dataset.b,on=w.b[id][selDay];w.h[id][selDay]=!on;w.b[id][selDay]=!on;change();render();return}
+  const q=e.target.closest(".q[data-h]");if(q){const w=wk(),id=q.dataset.h;if(w.h[id][selDay]&&w.b[id][selDay])w.b[id][selDay]=false;else{w.h[id][selDay]=!w.h[id][selDay];w.b[id][selDay]=false}change();render();return}
+  const sk=e.target.closest("[data-sk]");if(sk){const w=weeks[sk.dataset.sk],j=+sk.dataset.sj;if(w&&w.sp[j]&&confirm("Remove this treat ("+money(w.sp[j].a)+") from the fund history?")){w.sp.splice(j,1);changeK(sk.dataset.sk);render()}return}
   const r=e.target.closest(".pip[data-sr]");if(r){const w=wk(),v=+r.dataset.sr;w.sr[selDay]=w.sr[selDay]===v?0:v;change();render();return}
   const p=e.target.closest(".pip[data-walk]");if(p){const w=wk(),n=+p.dataset.walk;w.walk=w.walk===n?n-1:n;change();render();return}
   const d=e.target.closest(".day");if(d){selDay=+d.dataset.day;render()}});
 $("lvok").addEventListener("click",()=>{$("lvup").hidden=true});
+$("penn").addEventListener("input",e=>{penEdit(c=>{c.n=e.target.value.slice(0,200)});renderPen();const fl=fundLine();$("fundtxt").textContent=fl;$("fundtxt").className="fundtxt"+(/penalty/i.test(fl)?" bad":"")});
+$("penn").addEventListener("change",()=>render());
+$("spendbtn").addEventListener("click",()=>{const f=$("spendf");f.hidden=!f.hidden;$("sperr").textContent="";if(!f.hidden)$("spamt").focus()});
+$("spcancel").addEventListener("click",()=>{$("spendf").hidden=true});
+$("fundhist").addEventListener("click",()=>{const l=$("fundlist");l.hidden=!l.hidden;$("fundhist").setAttribute("aria-expanded",String(!l.hidden))});
+$("spendf").addEventListener("submit",e=>{e.preventDefault();const a=Math.round(parseFloat($("spamt").value)*100)/100,bal=fundState().bal;
+  if(!(a>0)){$("sperr").textContent="Enter the amount you spent.";return}
+  if(a>bal){$("sperr").textContent="The fund has "+money(bal)+". Earn more before this treat.";return}
+  const k=key(thisWeek);if(!weeks[k])weeks[k]=blank();weeks[k].sp.push({a,n:$("spnote").value.trim().slice(0,60),t:new Date().toISOString()});
+  changeK(k);$("spamt").value="";$("spnote").value="";$("spendf").hidden=true;status("Treat logged: "+money(a));render()});
 $("note").addEventListener("input",e=>{const w=wk(),was=w.notes[selDay].trim();w.notes[selDay]=e.target.value.slice(0,200);if(!was&&w.notes[selDay].trim()&&!w.h.journal[selDay]){w.h.journal[selDay]=true;render()}change()});
 $("wt").addEventListener("change",e=>{const v=parseFloat(e.target.value);wk().wt=isFinite(v)&&v>=40&&v<=250?Math.round(v*10)/10:null;change();render()});
 $("t5k").addEventListener("change",e=>{const m=e.target.value.trim().match(/^(\d{1,3})(?:[:.](\d{1,2}))?$/);let s=null;if(m){s=(+m[1])*60+(m[2]?+m[2]:0);if(s<600||s>14400)s=null}wk().t5k=s;change();render()});
@@ -404,7 +522,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState!==
   checkVersion();sync()});
 addEventListener("online",()=>sync());
 render();
-const BUILD=window.HBUILD||4;
+const BUILD=window.HBUILD||5;
 async function checkVersion(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=(await r.json()).v;
   if(v>BUILD&&!new RegExp("[?&]v="+v+"(&|$)").test(location.search))location.replace(location.pathname+"?v="+v)}catch(e){}}
 checkVersion();
