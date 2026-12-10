@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
-window.HBUILD=3;
+window.HBUILD=4;
 (function(){var n=0;
 function send(m){if(n++>=8)return;try{fetch("https://tklscgndpfhjfdbbtups.supabase.co/rest/v1/rpc/harada_client_log",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_IAghUXIpK1II_pWF29cKtw_fQf1-kmE"},body:JSON.stringify({m:"b"+window.HBUILD+" "+m})}).catch(function(){})}catch(e){}}
 function rep(m){window.__err=m;try{var b=document.getElementById("errbar");if(b){b.hidden=false;b.textContent="Something broke: "+m+". I have been sent the details."}}catch(e){}send("ERR "+m)}
@@ -99,7 +99,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 .acts{margin:10px 0 0;padding:0;list-style:none;counter-reset:a}
 .acts li{counter-increment:a;display:flex;gap:10px;padding:6px 0;border-top:1px solid rgba(90,175,255,.12);font-size:14px}
 .acts li::before{content:counter(a);flex:none;width:20px;font:700 14px Rajdhani,sans-serif;color:var(--cy)}
-.acts li.lock{opacity:.45}.acts li.lock::before{content:"\1F512";font-size:12px}
+.acts li.locked{opacity:.45}.acts li.locked::before{content:"\1F512";font-size:12px}
 .gate{margin-top:10px;padding:8px 10px;border:1px solid var(--gold);border-radius:4px;font-size:13px}
 .gate div{display:flex;justify-content:space-between;gap:8px}
 .gate .ok{color:var(--gold)}
@@ -190,7 +190,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
     <div class="win" id="sc"></div>
     <p class="muted" style="font-size:13px;margin-top:10px">Screenshot this card to share it in your group chat.</p>
   </section>
-  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 3.</p>
+  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 4.</p>
 </div>
 <script>
 {
@@ -278,7 +278,7 @@ function renderTree(T){
       <div class="${g.walk?"ok":""}"><span>${g.walk?"&#10003;":"&#9675;"} 5k walk under 50:00, no pain</span><span>${g.best==null?"not yet":mmss(g.best)}</span></div></div>`:"";
     return `<section class="win"><h2 class="wt">${name}<small>LV ${lv}</small></h2><div class="bar"><i style="width:${r}%"></i></div>
       <div class="xpline"><span>${r} / 100 XP</span><span>${xp} XP total</span></div><div class="fed">Fed by: ${fed}</div>${gt}
-      <ol class="acts">${a.map((t,i)=>`<li class="${lock&&i>=6?"lock":""}">${esc(t)}</li>`).join("")}</ol></section>`}).join("")}
+      <ol class="acts">${a.map((t,i)=>`<li class="${lock&&i>=6?"locked":""}">${esc(t)}</li>`).join("")}</ol></section>`}).join("")}
 
 function render(){try{renderMain()}catch(e){window.__rep&&__rep("render: "+(e&&e.message)+" "+(e&&e.stack||"").slice(0,300))}}
 function renderMain(){
@@ -404,7 +404,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState!==
   checkVersion();sync()});
 addEventListener("online",()=>sync());
 render();
-const BUILD=window.HBUILD||3;
+const BUILD=window.HBUILD||4;
 async function checkVersion(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=(await r.json()).v;
   if(v>BUILD&&!new RegExp("[?&]v="+v+"(&|$)").test(location.search))location.replace(location.pathname+"?v="+v)}catch(e){}}
 checkVersion();
