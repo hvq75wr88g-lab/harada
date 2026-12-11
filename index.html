@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
-window.HBUILD=10;
+window.HBUILD=11;
 (function(){var n=0;
 function send(m){if(n++>=8)return;try{fetch("https://tklscgndpfhjfdbbtups.supabase.co/rest/v1/rpc/harada_client_log",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_IAghUXIpK1II_pWF29cKtw_fQf1-kmE"},body:JSON.stringify({m:"b"+window.HBUILD+" "+m})}).catch(function(){})}catch(e){}}
 function rep(m){window.__err=m;try{var b=document.getElementById("errbar");if(b){b.hidden=false;b.textContent="Something broke: "+m+". I have been sent the details."}}catch(e){}send("ERR "+m)}
@@ -77,7 +77,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 .rv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:14px}
 .rv .n{text-align:right;font-variant-numeric:tabular-nums}.rv .lag{color:var(--red)}
 .tabs{display:flex;gap:6px;margin-top:14px}
-.tabs button{flex:1;min-height:42px;border:1px solid var(--line);background:none;border-radius:4px;font:700 15px Rajdhani,sans-serif;letter-spacing:.08em;cursor:pointer}
+.tabs button{flex:1;min-width:0;min-height:42px;padding:0 4px;border:1px solid var(--line);background:none;border-radius:4px;font:700 14px Rajdhani,sans-serif;letter-spacing:.05em;cursor:pointer}
 .tabs button[aria-selected=true]{background:rgba(79,195,255,.18);box-shadow:var(--glow);color:#fff}
 [hidden]{display:none!important}
 .big{font:700 clamp(56px,18vw,84px)/1 Rajdhani,sans-serif;color:#fff;text-shadow:0 0 18px rgba(79,195,255,.7)}
@@ -135,6 +135,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 .q.busy .box{background:var(--gold);border-color:var(--gold);box-shadow:0 0 10px rgba(255,211,106,.6)}
 .q.busy .xp{color:var(--gold)}
 .hevy{color:#4ee08f}
+.jchart{display:block;width:100%;height:auto;margin-top:10px}.jchart .ax{stroke:rgba(90,175,255,.18);stroke-width:1}.jchart .ln{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.jchart text{fill:var(--mute);font:600 10px Rajdhani,sans-serif}.jchart circle{fill:var(--gold)}.jchart circle.lo{fill:var(--red)}.jchart circle.hi{fill:#4ee08f}
+.jsum{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px;color:var(--mute)}.jsum b{color:#fff;font-weight:600}
+.jd{padding:10px 0;border-bottom:1px solid rgba(90,175,255,.15)}.jd:last-child{border-bottom:0}
+.jdh{display:flex;justify-content:space-between;gap:8px;font:700 15px Rajdhani,sans-serif;letter-spacing:.05em}.jdh span{color:var(--mute);font-weight:600;font-size:13px}
+.jdt{margin:4px 0 0;font-size:15px;color:#eaf4ff}.jdt.none{color:var(--mute);font-style:italic}.jm{color:var(--gold)}.jm.lo{color:var(--red)}.jm.hi{color:#4ee08f}
 .hevyf{display:flex;gap:8px;margin-top:4px}.hevyf .inp{flex:1;min-width:0}
 .pen{border-color:var(--red);box-shadow:0 0 18px rgba(255,84,104,.3)}
 .pen::before,.pen::after{border-color:var(--red)}
@@ -200,6 +206,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
     <button role="tab" id="tab-q" aria-selected="true">QUESTS</button>
     <button role="tab" id="tab-t" aria-selected="false">SKILL TREE</button>
     <button role="tab" id="tab-c" aria-selected="false">STATUS CARD</button>
+    <button role="tab" id="tab-j" aria-selected="false">JOURNAL</button>
   </div>
 
   <div id="quests">
@@ -273,11 +280,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 
   <div id="tree" hidden></div>
 
+  <section id="journal" hidden>
+    <section class="win">
+      <div class="nav"><button id="jprev" aria-label="Previous month">&lsaquo;</button><div class="t" id="jlabel" style="font-size:17px"></div><button id="jnext" aria-label="Next month">&rsaquo;</button></div>
+      <div id="jchart"></div>
+      <div class="jsum" id="jsum"></div>
+    </section>
+    <section class="win"><div id="jlist"></div></section>
+  </section>
   <section id="card" hidden>
     <div class="win" id="sc"></div>
     <p class="muted" style="font-size:13px;margin-top:10px">Screenshot this card to share it in your group chat.</p>
   </section>
-  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 10.</p>
+  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 11.</p>
 </div>
 <script>
 {
@@ -320,13 +335,14 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 let today=new Date(),thisWeek=monday(today),weekStart=thisWeek,selDay=(today.getDay()+6)%7;
 let weeks={},pass=ls.get(KP),dirty=new Set(JSON.parse(ls.get(KD)||"[]")),saving=false,again=false,timer=null,lockMode="enter",loaded=false,synced=false;
 
-function blank(){const h={},bz={};HABITS.forEach(([id])=>{h[id]=Array(7).fill(false);bz[id]=Array(7).fill(false)});return{h,b:bz,walk:0,wt:null,notes:Array(7).fill(""),sr:Array(7).fill(0),t5k:null,pf:false,pq:Array(7).fill(null),sp:[],fund:null,hv:Array(7).fill(null),mt:{session:Array(7).fill(false)}}}
+function blank(){const h={},bz={};HABITS.forEach(([id])=>{h[id]=Array(7).fill(false);bz[id]=Array(7).fill(false)});return{h,b:bz,walk:0,wt:null,notes:Array(7).fill(""),sr:Array(7).fill(0),t5k:null,pf:false,pq:Array(7).fill(null),sp:[],fund:null,hv:Array(7).fill(null),mt:{session:Array(7).fill(false)},mood:Array(7).fill(0)}}
 function norm(b){const o=blank();if(!b||typeof b!=="object")return o;
   HABITS.forEach(([id])=>{const a=b.h&&b.h[id];if(Array.isArray(a))for(let i=0;i<7;i++)o.h[id][i]=!!a[i];
     const z=b.b&&b.b[id];if(Array.isArray(z))for(let i=0;i<7;i++)o.b[id][i]=!!z[i]&&o.h[id][i]});
   if(Array.isArray(b.pq))for(let i=0;i<7;i++){const c=b.pq[i];if(c&&typeof c==="object")o.pq[i]={w:!!c.w,n:String(c.n||"").slice(0,200),at:typeof c.at==="number"?c.at:null}}
   if(Array.isArray(b.sp))o.sp=b.sp.filter(s=>s&&typeof s.a==="number"&&s.a>0&&isFinite(s.a)).slice(0,100).map(s=>({a:Math.round(s.a*100)/100,n:String(s.n||"").slice(0,60),t:String(s.t||"")}));
   if(Array.isArray(b.hv))for(let i=0;i<7;i++)o.hv[i]=typeof b.hv[i]==="string"&&b.hv[i]&&o.h.session[i]?b.hv[i].slice(0,60):null;
+  if(Array.isArray(b.mood))for(let i=0;i<7;i++){const v=Number(b.mood[i]);o.mood[i]=v>=1&&v<=5?Math.round(v):0}
   if(b.mt&&Array.isArray(b.mt.session))for(let i=0;i<7;i++)o.mt.session[i]=!!b.mt.session[i];
   if(b.fund&&typeof b.fund.d==="number")o.fund={d:b.fund.d,r:String(b.fund.r||""),p:Number(b.fund.p)||0};
   o.walk=Math.max(0,Math.min(WALK,Number(b.walk)||0));o.wt=typeof b.wt==="number"&&isFinite(b.wt)?b.wt:null;
@@ -417,7 +433,7 @@ function renderPen(){const p=pen(today);$("pen").hidden=!p;if(!p)return;const c=
   const n=$("penn");if(document.activeElement!==n)n.value=c.n;$("pendone").hidden=!p.done}
 function penEdit(f){const d=dayOf(today),k=key(monday(d)),i=(d.getDay()+6)%7;if(!weeks[k])weeks[k]=blank();const w=weeks[k];
   const c=w.pq[i]||{w:false,n:"",at:null};f(c);c.at=c.w&&c.n.trim()?(c.at||Date.now()):null;w.pq[i]=c;changeK(k)}
-function render(){try{renderMain()}catch(e){window.__rep&&__rep("render: "+(e&&e.message)+" "+(e&&e.stack||"").slice(0,300))}}
+function render(){try{renderMain();if(!$("journal").hidden)renderJournal()}catch(e){window.__rep&&__rep("render: "+(e&&e.message)+" "+(e&&e.stack||"").slice(0,300))}}
 function renderMain(){
   const k=key(weekStart),w=wk(),isNow=k===key(thisWeek),T=totals();
   $("lv").textContent=T.lv;$("rank").textContent=rankOf(T.lv)+"-RANK";$("title").textContent=titleOf(T.lv);
@@ -434,6 +450,7 @@ function renderMain(){
   $("qhead").textContent="Daily quest: "+(key(dd)===key(today)?"today":DOW[selDay]+" "+fmt(dd));$("qcount").textContent=n+" / "+HN;
   $("qlist").innerHTML=HABITS.map(([id,l,,p])=>{const on=w.h[id][selDay],bz=on&&w.b[id][selDay];
     let s=`<div class="qrow"><button class="q${on?" on":""}${bz?" busy":""}" data-h="${id}" aria-pressed="${on}"><span class="box"></span><span class="nm">${l}<small>${pn[p].toUpperCase()} &middot; ${id==="session"&&on&&w.hv[selDay]?`<span class="hevy">FROM HEVY: ${esc(w.hv[selDay]).toUpperCase()}</span>`:"5 MIN: "+esc(MINI[id]).toUpperCase()}</small></span><span class="xp">${bz?"+5":"+10"}</span></button><button class="mini${bz?" on":""}" data-b="${id}" aria-pressed="${bz}" aria-label="${l}: 5 minute version">5 MIN</button></div>`;
+    if(id==="journal")s+=`<div class="rate"><span>Mood</span>${[1,2,3,4,5].map(v=>`<button class="pip${w.mood[selDay]===v?" on":""}" data-md="${v}" aria-pressed="${w.mood[selDay]===v}" aria-label="Mood ${v} of 5">${v}</button>`).join("")}</div>`;
     if(id==="sleep")s+=`<div class="rate"><span>Sleep quality</span>${[1,2,3,4,5].map(v=>`<button class="pip${w.sr[selDay]===v?" on":""}" data-sr="${v}" aria-pressed="${w.sr[selDay]===v}" aria-label="Sleep quality ${v} of 5">${v}</button>`).join("")}</div>`;
     return s}).join("");
   $("qclear").hidden=n!==HN;
@@ -569,6 +586,7 @@ document.addEventListener("click",e=>{
   const bb=e.target.closest("[data-b]");if(bb){const w=wk(),id=bb.dataset.b,on=w.b[id][selDay];if(id==="session"){w.mt.session[selDay]=true;w.hv[selDay]=null}w.h[id][selDay]=!on;w.b[id][selDay]=!on;change();render();return}
   const q=e.target.closest(".q[data-h]");if(q){const w=wk(),id=q.dataset.h;if(id==="session"){w.mt.session[selDay]=true;w.hv[selDay]=null}if(w.h[id][selDay]&&w.b[id][selDay])w.b[id][selDay]=false;else{w.h[id][selDay]=!w.h[id][selDay];w.b[id][selDay]=false}change();render();return}
   const sk=e.target.closest("[data-sk]");if(sk){const w=weeks[sk.dataset.sk],j=+sk.dataset.sj;if(w&&w.sp[j]&&confirm("Remove this treat ("+money(w.sp[j].a)+") from the fund history?")){w.sp.splice(j,1);changeK(sk.dataset.sk);render()}return}
+  const md=e.target.closest(".pip[data-md]");if(md){const w=wk(),v=+md.dataset.md;w.mood[selDay]=w.mood[selDay]===v?0:v;change();render();return}
   const r=e.target.closest(".pip[data-sr]");if(r){const w=wk(),v=+r.dataset.sr;w.sr[selDay]=w.sr[selDay]===v?0:v;change();render();return}
   const p=e.target.closest(".pip[data-walk]");if(p){const w=wk(),n=+p.dataset.walk;w.walk=w.walk===n?n-1:n;change();render();return}
   const d=e.target.closest(".day");if(d){selDay=+d.dataset.day;render()}});
@@ -589,14 +607,37 @@ $("t5k").addEventListener("change",e=>{const m=e.target.value.trim().match(/^(\d
 $("pf").addEventListener("change",e=>{wk().pf=e.target.checked;change();render()});
 $("prev").addEventListener("click",()=>{weekStart=addDays(weekStart,-7);selDay=0;render()});
 $("next").addEventListener("click",()=>{if(key(weekStart)<key(thisWeek)){weekStart=addDays(weekStart,7);selDay=key(weekStart)===key(thisWeek)?(today.getDay()+6)%7:0;render()}});
-function tab(t){[["q","quests"],["t","tree"],["c","card"]].forEach(([b,s])=>{$("tab-"+b).setAttribute("aria-selected",b===t);$(s).hidden=b!==t})}
-$("tab-q").addEventListener("click",()=>tab("q"));$("tab-t").addEventListener("click",()=>tab("t"));$("tab-c").addEventListener("click",()=>tab("c"));
+let jMonth=new Date(today.getFullYear(),today.getMonth(),1);
+function dayData(d){const w=weeks[key(monday(d))],i=(d.getDay()+6)%7;if(!w)return null;return{note:w.notes[i].trim(),mood:w.mood[i],sr:w.sr[i],n:dayDone(w,i)}}
+const moodCls=v=>v<=2?" lo":v>=4?" hi":"";
+function renderJournal(){
+  const y=jMonth.getFullYear(),m=jMonth.getMonth(),dim=new Date(y,m+1,0).getDate(),cur=y===today.getFullYear()&&m===today.getMonth();
+  $("jlabel").textContent=jMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"}).toUpperCase();$("jnext").disabled=cur;
+  const last=cur?today.getDate():dim,days=[];
+  for(let n=1;n<=last;n++){const d=new Date(y,m,n),x=dayData(d);days.push({d,n,x})}
+  const W=320,H=120,L=18,R=6,T=8,B=18,xs=n=>L+(dim>1?(n-1)/(dim-1):0)*(W-L-R),ys=v=>T+(5-v)/4*(H-T-B);
+  let ax="";for(let v=1;v<=5;v++)ax+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}"/><text x="2" y="${ys(v)+3}">${v}</text>`;
+  [1,8,15,22,29].filter(n=>n<=dim).forEach(n=>ax+=`<text x="${xs(n)-3}" y="${H-4}">${n}</text>`);
+  const pts=days.filter(o=>o.x&&o.x.mood);let path="",prev=0;
+  pts.forEach(o=>{path+=(prev&&o.n-prev<=2?"L":"M")+xs(o.n).toFixed(1)+" "+ys(o.x.mood).toFixed(1)+" ";prev=o.n});
+  $("jchart").innerHTML=`<svg class="jchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mood across the month">${ax}${path?`<path class="ln" d="${path}"/>`:""}${pts.map(o=>`<circle class="${moodCls(o.x.mood).trim()}" cx="${xs(o.n).toFixed(1)}" cy="${ys(o.x.mood).toFixed(1)}" r="3.5"/>`).join("")}</svg>${pts.length?"":`<p class="muted" style="margin:6px 0 0;font-size:13px">No mood ratings this month yet. Tap 1 to 5 under Journal on the Quests tab.</p>`}`;
+  const avg=a=>a.length?(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1):"-";
+  const moods=pts.map(o=>o.x.mood),sleeps=days.filter(o=>o.x&&o.x.sr).map(o=>o.x.sr),wrote=days.filter(o=>o.x&&o.x.note).length;
+  $("jsum").innerHTML=`<span>Avg mood <b>${avg(moods)}</b></span><span>Avg sleep <b>${avg(sleeps)}</b></span><span>Entries <b>${wrote}/${last}</b></span>`;
+  const fd=firstDay(),list=days.filter(o=>o.x&&(o.x.note||o.x.mood||o.x.sr||o.x.n)||(fd&&key(o.d)>=fd)).reverse();
+  $("jlist").innerHTML=list.length?list.map(({d,x})=>{x=x||{note:"",mood:0,sr:0,n:0};
+    const bits=[x.mood?`<span class="jm${moodCls(x.mood)}">Mood ${x.mood}</span>`:"",x.sr?`Sleep ${x.sr}`:"",Math.round(x.n/HN*100)+"% boxes"].filter(Boolean).join(" &middot; ");
+    return `<div class="jd"><div class="jdh">${d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}).toUpperCase()}<span>${bits}</span></div><p class="jdt${x.note?"":" none"}">${x.note?esc(x.note):"No entry"}</p></div>`}).join(""):`<p class="muted" style="margin:0">Nothing logged this month.</p>`}
+$("jprev").addEventListener("click",()=>{jMonth=new Date(jMonth.getFullYear(),jMonth.getMonth()-1,1);renderJournal()});
+$("jnext").addEventListener("click",()=>{const n=new Date(jMonth.getFullYear(),jMonth.getMonth()+1,1);if(n<=today){jMonth=n;renderJournal()}});
+function tab(t){[["q","quests"],["t","tree"],["c","card"],["j","journal"]].forEach(([b,s])=>{$("tab-"+b).setAttribute("aria-selected",b===t);$(s).hidden=b!==t});if(t==="j")renderJournal()}
+$("tab-q").addEventListener("click",()=>tab("q"));$("tab-t").addEventListener("click",()=>tab("t"));$("tab-c").addEventListener("click",()=>tab("c"));$("tab-j").addEventListener("click",()=>tab("j"));
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;
   const n=new Date();if(key(n)!==key(today)){const was=key(weekStart)===key(thisWeek);today=n;thisWeek=monday(n);if(was){weekStart=thisWeek;selDay=(n.getDay()+6)%7}render()}
   checkVersion();sync()});
 addEventListener("online",()=>sync());
 render();
-const BUILD=window.HBUILD||10;
+const BUILD=window.HBUILD||11;
 async function checkVersion(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=(await r.json()).v;
   if(v>BUILD&&!new RegExp("[?&]v="+v+"(&|$)").test(location.search))location.replace(location.pathname+"?v="+v)}catch(e){}}
 checkVersion();
