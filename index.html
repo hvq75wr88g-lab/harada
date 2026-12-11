@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
-window.HBUILD=9;
+window.HBUILD=10;
 (function(){var n=0;
 function send(m){if(n++>=8)return;try{fetch("https://tklscgndpfhjfdbbtups.supabase.co/rest/v1/rpc/harada_client_log",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_IAghUXIpK1II_pWF29cKtw_fQf1-kmE"},body:JSON.stringify({m:"b"+window.HBUILD+" "+m})}).catch(function(){})}catch(e){}}
 function rep(m){window.__err=m;try{var b=document.getElementById("errbar");if(b){b.hidden=false;b.textContent="Something broke: "+m+". I have been sent the details."}}catch(e){}send("ERR "+m)}
@@ -134,6 +134,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 .mini.on{background:var(--gold);color:#05070d;box-shadow:0 0 10px rgba(255,211,106,.6)}
 .q.busy .box{background:var(--gold);border-color:var(--gold);box-shadow:0 0 10px rgba(255,211,106,.6)}
 .q.busy .xp{color:var(--gold)}
+.hevy{color:#4ee08f}
+.hevyf{display:flex;gap:8px;margin-top:4px}.hevyf .inp{flex:1;min-width:0}
 .pen{border-color:var(--red);box-shadow:0 0 18px rgba(255,84,104,.3)}
 .pen::before,.pen::after{border-color:var(--red)}
 .pen .wt{color:#ffd0d6;text-shadow:0 0 10px rgba(255,84,104,.6)}
@@ -257,6 +259,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
       <p class="muted" id="pushtxt" style="margin:0 0 10px;font-size:14px"></p>
       <div class="pips"><button class="btn go" id="pushon" hidden>TURN ON NUDGES</button><button class="btn" id="pushtest" hidden>SEND A TEST</button></div>
     </section>
+    <section class="win" id="hevyWin">
+      <h2 class="wt">Hevy<small id="hevyst"></small></h2>
+      <p class="muted" id="hevytxt" style="margin:0 0 10px;font-size:14px"></p>
+      <form class="hevyf" id="hevyf" hidden autocomplete="off">
+        <input class="inp" id="hevykey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Hevy API key" aria-label="Hevy API key">
+        <button class="btn go" type="submit" id="hevygo">CONNECT</button>
+      </form>
+      <p class="err" id="hevyerr"></p>
+      <div class="pips" id="hevybtns" hidden><button class="btn" id="hevycheck">CHECK NOW</button><button class="btn" id="hevyoff">REMOVE</button></div>
+    </section>
   </div>
 
   <div id="tree" hidden></div>
@@ -265,7 +277,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
     <div class="win" id="sc"></div>
     <p class="muted" style="font-size:13px;margin-top:10px">Screenshot this card to share it in your group chat.</p>
   </section>
-  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 9.</p>
+  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 10.</p>
 </div>
 <script>
 {
@@ -308,12 +320,14 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 let today=new Date(),thisWeek=monday(today),weekStart=thisWeek,selDay=(today.getDay()+6)%7;
 let weeks={},pass=ls.get(KP),dirty=new Set(JSON.parse(ls.get(KD)||"[]")),saving=false,again=false,timer=null,lockMode="enter",loaded=false,synced=false;
 
-function blank(){const h={},bz={};HABITS.forEach(([id])=>{h[id]=Array(7).fill(false);bz[id]=Array(7).fill(false)});return{h,b:bz,walk:0,wt:null,notes:Array(7).fill(""),sr:Array(7).fill(0),t5k:null,pf:false,pq:Array(7).fill(null),sp:[],fund:null}}
+function blank(){const h={},bz={};HABITS.forEach(([id])=>{h[id]=Array(7).fill(false);bz[id]=Array(7).fill(false)});return{h,b:bz,walk:0,wt:null,notes:Array(7).fill(""),sr:Array(7).fill(0),t5k:null,pf:false,pq:Array(7).fill(null),sp:[],fund:null,hv:Array(7).fill(null),mt:{session:Array(7).fill(false)}}}
 function norm(b){const o=blank();if(!b||typeof b!=="object")return o;
   HABITS.forEach(([id])=>{const a=b.h&&b.h[id];if(Array.isArray(a))for(let i=0;i<7;i++)o.h[id][i]=!!a[i];
     const z=b.b&&b.b[id];if(Array.isArray(z))for(let i=0;i<7;i++)o.b[id][i]=!!z[i]&&o.h[id][i]});
   if(Array.isArray(b.pq))for(let i=0;i<7;i++){const c=b.pq[i];if(c&&typeof c==="object")o.pq[i]={w:!!c.w,n:String(c.n||"").slice(0,200),at:typeof c.at==="number"?c.at:null}}
   if(Array.isArray(b.sp))o.sp=b.sp.filter(s=>s&&typeof s.a==="number"&&s.a>0&&isFinite(s.a)).slice(0,100).map(s=>({a:Math.round(s.a*100)/100,n:String(s.n||"").slice(0,60),t:String(s.t||"")}));
+  if(Array.isArray(b.hv))for(let i=0;i<7;i++)o.hv[i]=typeof b.hv[i]==="string"&&b.hv[i]&&o.h.session[i]?b.hv[i].slice(0,60):null;
+  if(b.mt&&Array.isArray(b.mt.session))for(let i=0;i<7;i++)o.mt.session[i]=!!b.mt.session[i];
   if(b.fund&&typeof b.fund.d==="number")o.fund={d:b.fund.d,r:String(b.fund.r||""),p:Number(b.fund.p)||0};
   o.walk=Math.max(0,Math.min(WALK,Number(b.walk)||0));o.wt=typeof b.wt==="number"&&isFinite(b.wt)?b.wt:null;
   if(Array.isArray(b.notes))for(let i=0;i<7;i++)o.notes[i]=String(b.notes[i]||"").slice(0,200);
@@ -419,7 +433,7 @@ function renderMain(){
   const n=dayDone(w,selDay),dd=addDays(weekStart,selDay),pn=Object.fromEntries(PILLARS.map(([p,nm])=>[p,nm]));
   $("qhead").textContent="Daily quest: "+(key(dd)===key(today)?"today":DOW[selDay]+" "+fmt(dd));$("qcount").textContent=n+" / "+HN;
   $("qlist").innerHTML=HABITS.map(([id,l,,p])=>{const on=w.h[id][selDay],bz=on&&w.b[id][selDay];
-    let s=`<div class="qrow"><button class="q${on?" on":""}${bz?" busy":""}" data-h="${id}" aria-pressed="${on}"><span class="box"></span><span class="nm">${l}<small>${pn[p].toUpperCase()} &middot; 5 MIN: ${esc(MINI[id]).toUpperCase()}</small></span><span class="xp">${bz?"+5":"+10"}</span></button><button class="mini${bz?" on":""}" data-b="${id}" aria-pressed="${bz}" aria-label="${l}: 5 minute version">5 MIN</button></div>`;
+    let s=`<div class="qrow"><button class="q${on?" on":""}${bz?" busy":""}" data-h="${id}" aria-pressed="${on}"><span class="box"></span><span class="nm">${l}<small>${pn[p].toUpperCase()} &middot; ${id==="session"&&on&&w.hv[selDay]?`<span class="hevy">FROM HEVY: ${esc(w.hv[selDay]).toUpperCase()}</span>`:"5 MIN: "+esc(MINI[id]).toUpperCase()}</small></span><span class="xp">${bz?"+5":"+10"}</span></button><button class="mini${bz?" on":""}" data-b="${id}" aria-pressed="${bz}" aria-label="${l}: 5 minute version">5 MIN</button></div>`;
     if(id==="sleep")s+=`<div class="rate"><span>Sleep quality</span>${[1,2,3,4,5].map(v=>`<button class="pip${w.sr[selDay]===v?" on":""}" data-sr="${v}" aria-pressed="${w.sr[selDay]===v}" aria-label="Sleep quality ${v} of 5">${v}</button>`).join("")}</div>`;
     return s}).join("");
   $("qclear").hidden=n!==HN;
@@ -468,7 +482,7 @@ async function sync(){
   if(dirty.size){await flush();if(dirty.size)return}
   try{const data=await rpc("harada_load",{p:pass})||{};const fresh={};for(const k in data)if(/^\d{4}-\d{2}-\d{2}$/.test(k))fresh[k]=norm(data[k]);
     for(const k of dirty)if(weeks[k])fresh[k]=weeks[k];weeks=fresh;persist();status("Synced across your devices");synced=true;settle();
-    if(!loaded){loaded=true;if(!ls.get(KL))ls.set(KL,String(totals().lv))}render();pushState();loadIdea()}
+    if(!loaded){loaded=true;if(!ls.get(KL))ls.set(KL,String(totals().lv))}render();pushState();loadIdea();hevyState()}
   catch(e){if(e.bad)lockOut("That passphrase did not match.");else{status("Offline. Showing the copy saved on this device.");if(!loaded){loaded=true;render()}pushState();loadIdea()}}}
 
 function showLock(mode,msg){lockMode=mode;$("lock").hidden=false;$("lockerr").textContent=msg||"";
@@ -525,10 +539,35 @@ $("pushtest").addEventListener("click",async()=>{
     status(r.ok?"Test nudge sent":"Test failed. Tap TURN ON NUDGES again.");if(!r.ok){await sub.unsubscribe();pushState()}}
   catch(e){status("Test failed. Check your connection.")}});
 
+// Hevy: the key is saved once on the server and never read back here
+const HEVY_INTRO="Paste your Hevy API key once. In Hevy on the web, go to Settings, then Developer, and copy the key. Harada checks Hevy every 2 hours and ticks today's session box when a workout is logged. After a workout it waits until 5 AM the next day.";
+const hvTime=t=>new Date(t).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"});
+async function hevyState(){if(!pass)return;let r;try{r=await rpc("harada_hevy_status",{p:pass})}catch(e){$("hevyst").textContent="";$("hevytxt").textContent="Could not reach the server.";return}
+  const on=!!(r&&r.connected);$("hevyst").textContent=on?"CONNECTED":"OFF";$("hevyf").hidden=on;$("hevybtns").hidden=!on;
+  if(!on){$("hevytxt").textContent=HEVY_INTRO;return}
+  const bits=[];if(r.last_status==="bad key")bits.push("Hevy did not accept this key. Remove it and paste the key again. Hevy only gives keys to Hevy Pro members.");
+  else if(r.last_status&&/^(error|unreachable)/.test(r.last_status))bits.push("The last check could not reach Hevy. It will try again.");
+  if(r.last_workout&&r.last_workout.t)bits.push("Last workout: "+r.last_workout.t+", "+new Date(r.last_workout.d+"T00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+".");
+  if(r.paused_until&&new Date(r.paused_until)>new Date())bits.push("Next check after "+hvTime(r.paused_until)+".");
+  else bits.push("Checks every 2 hours"+(r.last_check?", last checked "+hvTime(r.last_check):"")+".");
+  $("hevytxt").textContent=bits.join(" ")}
+async function hevyCheck(){const r=await fetch(SB_URL+"/functions/v1/harada-hevy",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({p:pass})});
+  let j={};try{j=await r.json()}catch(e){}return j}
+$("hevyf").addEventListener("submit",async e=>{e.preventDefault();const k=$("hevykey").value.trim();$("hevyerr").textContent="";
+  if(!/^[A-Za-z0-9_-]{16,100}$/.test(k)){$("hevyerr").textContent="That does not look like a Hevy API key. Copy it again from Hevy, Settings, Developer.";return}
+  $("hevygo").disabled=true;
+  try{await rpc("harada_hevy_set",{p:pass,k});$("hevykey").value="";const j=await hevyCheck();
+    if(j.status==="bad key"){$("hevyerr").textContent="Hevy did not accept that key. Check that you copied all of it, and that Hevy Pro is active."}
+    else status("Hevy connected");await sync();await hevyState()}
+  catch(err){$("hevyerr").textContent=err.bad?"Your passphrase changed. Reopen Harada.":(err.message||"Could not save the key.")}
+  $("hevygo").disabled=false});
+$("hevycheck").addEventListener("click",async()=>{$("hevycheck").disabled=true;try{const j=await hevyCheck();status(j.status==="ok"?(j.new&&j.new.length?"Hevy workout found":"Hevy checked: nothing new"):"Hevy check failed");await sync()}catch(e){status("Hevy check failed. Check your connection.")}await hevyState();$("hevycheck").disabled=false});
+$("hevyoff").addEventListener("click",async()=>{if(!confirm("Remove your Hevy key from Harada? Boxes already ticked stay ticked."))return;try{await rpc("harada_hevy_remove",{p:pass});status("Hevy removed")}catch(e){status("Could not remove the key. Check your connection.")}hevyState()});
+
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-pw]")){penEdit(c=>{c.w=!c.w});render();return}
-  const bb=e.target.closest("[data-b]");if(bb){const w=wk(),id=bb.dataset.b,on=w.b[id][selDay];w.h[id][selDay]=!on;w.b[id][selDay]=!on;change();render();return}
-  const q=e.target.closest(".q[data-h]");if(q){const w=wk(),id=q.dataset.h;if(w.h[id][selDay]&&w.b[id][selDay])w.b[id][selDay]=false;else{w.h[id][selDay]=!w.h[id][selDay];w.b[id][selDay]=false}change();render();return}
+  const bb=e.target.closest("[data-b]");if(bb){const w=wk(),id=bb.dataset.b,on=w.b[id][selDay];if(id==="session"){w.mt.session[selDay]=true;w.hv[selDay]=null}w.h[id][selDay]=!on;w.b[id][selDay]=!on;change();render();return}
+  const q=e.target.closest(".q[data-h]");if(q){const w=wk(),id=q.dataset.h;if(id==="session"){w.mt.session[selDay]=true;w.hv[selDay]=null}if(w.h[id][selDay]&&w.b[id][selDay])w.b[id][selDay]=false;else{w.h[id][selDay]=!w.h[id][selDay];w.b[id][selDay]=false}change();render();return}
   const sk=e.target.closest("[data-sk]");if(sk){const w=weeks[sk.dataset.sk],j=+sk.dataset.sj;if(w&&w.sp[j]&&confirm("Remove this treat ("+money(w.sp[j].a)+") from the fund history?")){w.sp.splice(j,1);changeK(sk.dataset.sk);render()}return}
   const r=e.target.closest(".pip[data-sr]");if(r){const w=wk(),v=+r.dataset.sr;w.sr[selDay]=w.sr[selDay]===v?0:v;change();render();return}
   const p=e.target.closest(".pip[data-walk]");if(p){const w=wk(),n=+p.dataset.walk;w.walk=w.walk===n?n-1:n;change();render();return}
@@ -557,7 +596,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState!==
   checkVersion();sync()});
 addEventListener("online",()=>sync());
 render();
-const BUILD=window.HBUILD||9;
+const BUILD=window.HBUILD||10;
 async function checkVersion(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=(await r.json()).v;
   if(v>BUILD&&!new RegExp("[?&]v="+v+"(&|$)").test(location.search))location.replace(location.pathname+"?v="+v)}catch(e){}}
 checkVersion();
