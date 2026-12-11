@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
-window.HBUILD=8;
+window.HBUILD=9;
 (function(){var n=0;
 function send(m){if(n++>=8)return;try{fetch("https://tklscgndpfhjfdbbtups.supabase.co/rest/v1/rpc/harada_client_log",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_IAghUXIpK1II_pWF29cKtw_fQf1-kmE"},body:JSON.stringify({m:"b"+window.HBUILD+" "+m})}).catch(function(){})}catch(e){}}
 function rep(m){window.__err=m;try{var b=document.getElementById("errbar");if(b){b.hidden=false;b.textContent="Something broke: "+m+". I have been sent the details."}}catch(e){}send("ERR "+m)}
@@ -32,7 +32,7 @@ body{margin:0;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow
 .t,h1,h2{font-family:Rajdhani,Inter,sans-serif;font-weight:700;letter-spacing:.04em;line-height:1.05}
 button,input{font:inherit;color:inherit}
 button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
-.wrap{max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 14px max(40px,env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 30px) 14px max(40px,env(safe-area-inset-bottom))}
 .win{position:relative;margin-top:16px;padding:16px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--glow),inset 0 0 22px rgba(60,150,255,.08);border-radius:6px}
 .win::before,.win::after{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--cy)}
 .win::before{top:-2px;left:-2px;border-right:0;border-bottom:0}.win::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
@@ -175,7 +175,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
   <section class="win" id="statusWin">
     <div class="top">
       <div class="lvl"><div><span>LEVEL</span><b id="lv">1</b></div></div>
-      <div class="who"><div class="t">KRIS</div><span class="rank" id="rank">E-RANK</span><span class="muted" id="title" style="margin-left:8px;font-size:13px"></span>
+      <div class="who"><span class="rank" id="rank">E-RANK</span><span class="muted" id="title" style="margin-left:8px;font-size:13px"></span>
         <div class="bar"><i id="xpbar"></i></div><div class="xpline"><span id="xptxt"></span><span id="xpnext"></span></div></div>
     </div>
     <div class="fund" id="fund">
@@ -265,7 +265,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
     <div class="win" id="sc"></div>
     <p class="muted" style="font-size:13px;margin-top:10px">Screenshot this card to share it in your group chat.</p>
   </section>
-  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 8.</p>
+  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 9.</p>
 </div>
 <script>
 {
@@ -557,7 +557,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState!==
   checkVersion();sync()});
 addEventListener("online",()=>sync());
 render();
-const BUILD=window.HBUILD||8;
+const BUILD=window.HBUILD||9;
 async function checkVersion(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=(await r.json()).v;
   if(v>BUILD&&!new RegExp("[?&]v="+v+"(&|$)").test(location.search))location.replace(location.pathname+"?v="+v)}catch(e){}}
 checkVersion();
