@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
-window.HBUILD=7;
+window.HBUILD=8;
 (function(){var n=0;
 function send(m){if(n++>=8)return;try{fetch("https://tklscgndpfhjfdbbtups.supabase.co/rest/v1/rpc/harada_client_log",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_IAghUXIpK1II_pWF29cKtw_fQf1-kmE"},body:JSON.stringify({m:"b"+window.HBUILD+" "+m})}).catch(function(){})}catch(e){}}
 function rep(m){window.__err=m;try{var b=document.getElementById("errbar");if(b){b.hidden=false;b.textContent="Something broke: "+m+". I have been sent the details."}}catch(e){}send("ERR "+m)}
@@ -89,6 +89,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .whytxt{margin:0;font-size:16px;line-height:1.5;color:#fff}
+.dw{margin:0 0 14px;padding:12px 14px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-family:Georgia,"Times New Roman",serif;text-align:center;color:#eaf4ff}
+.dw p{margin:0;font-size:14px;line-height:1.4}.dw p+p{margin-top:3px}
+.dw b{font-weight:700}.dw .dg{color:var(--cy);font-weight:700}.dw .dd{color:var(--red);font-style:italic}.dw .df{color:#4ee08f;font-weight:700}
+.dw .dc{font-size:18px;font-weight:700;color:var(--gold);letter-spacing:.02em}
+.dw cite{display:block;margin-top:7px;font:italic 12px Georgia,serif;color:var(--mute)}
 .whytxt b{color:var(--gold);font-weight:600}
 .q .nm small{display:block;font-size:11px;color:var(--mute);letter-spacing:.06em;text-decoration:none}
 .rate{display:flex;align-items:center;gap:6px;padding:4px 4px 10px 38px;border-bottom:1px solid rgba(90,175,255,.15)}
@@ -160,6 +165,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
 <div class="lvup" id="lvup" hidden><div class="win"><div class="t" style="color:var(--gold);letter-spacing:.3em">LEVEL UP</div><div class="big" id="lvnum"></div><p class="muted" id="lvtxt" style="margin:6px 0 14px"></p><button class="pip" style="width:100%" id="lvok">CONTINUE</button></div></div>
 
 <div class="wrap">
+  <section class="dw" aria-label="Quote by Denzel Washington">
+    <p>Dreams without <span class="dg">goals</span> are just dreams, and ultimately they fuel <span class="dd">disappointment</span>;</p>
+    <p>on the road to achieving your dreams, you must apply <b>discipline</b>, but more importantly <span class="dc">consistency</span>,</p>
+    <p>because without <b>commitment</b> you will never <b>start</b>,</p>
+    <p>but without <span class="dc">consistency</span> you will never <span class="df">finish</span>.</p>
+    <cite>Denzel Washington</cite>
+  </section>
   <section class="win" id="statusWin">
     <div class="top">
       <div class="lvl"><div><span>LEVEL</span><b id="lv">1</b></div></div>
@@ -253,7 +265,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-off
     <div class="win" id="sc"></div>
     <p class="muted" style="font-size:13px;margin-top:10px">Screenshot this card to share it in your group chat.</p>
   </section>
-  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 7.</p>
+  <p class="muted" style="font-size:12px;text-align:center;margin-top:22px">Goal: 100 kg and running by August 2027. Stretch: 10k under 40:00. Build 8.</p>
 </div>
 <script>
 {
@@ -545,7 +557,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState!==
   checkVersion();sync()});
 addEventListener("online",()=>sync());
 render();
-const BUILD=window.HBUILD||7;
+const BUILD=window.HBUILD||8;
 async function checkVersion(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=(await r.json()).v;
   if(v>BUILD&&!new RegExp("[?&]v="+v+"(&|$)").test(location.search))location.replace(location.pathname+"?v="+v)}catch(e){}}
 checkVersion();
